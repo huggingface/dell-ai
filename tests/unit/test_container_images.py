@@ -91,9 +91,15 @@ def test_other_registries_keep_docker_behavior(isolated_auth, commands, image):
     assert shlex.split(commands.call_args.args[0]) == ["docker", "run", "-d", image]
 
 
-def test_missing_extension_installed_before_pull(isolated_auth, commands):
+@pytest.mark.parametrize(
+    "probe_error",
+    ["No such command 'image'", "ImportError: broken installed extension"],
+)
+def test_missing_or_broken_extension_installed_before_pull(
+    isolated_auth, commands, probe_error
+):
     commands.side_effect = [
-        subprocess.CompletedProcess([], 2, stderr="No such command 'image'"),
+        subprocess.CompletedProcess([], 2, stderr=probe_error),
         subprocess.CompletedProcess([], 0),
         subprocess.CompletedProcess([], 0),
         subprocess.CompletedProcess([], 0),
@@ -103,7 +109,7 @@ def test_missing_extension_installed_before_pull(isolated_auth, commands):
     assert result["success"] is True
     assert [call.args[0] for call in commands.call_args_list[:4]] == [
         ["hf", "image", "pull", "--help"],
-        ["hf", "extensions", "install", "hf-image"],
+        ["hf", "extensions", "install", "hf-image", "--force"],
         ["hf", "image", "pull", "--help"],
         ["hf", "image", "pull", XET_IMAGE],
     ]

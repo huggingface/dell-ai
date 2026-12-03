@@ -22,7 +22,7 @@ def get_registry_image(command: str) -> Optional[str]:
 
 
 def ensure_hf_image() -> None:
-    """Install hf-image when the HF CLI cannot execute the pull command."""
+    """Install or repair hf-image when the HF CLI cannot execute pull."""
     if not shutil.which("hf"):
         raise RuntimeError(
             "The Hugging Face CLI (hf) is required for cr.hf.co images. "
@@ -38,7 +38,7 @@ def ensure_hf_image() -> None:
 
     try:
         subprocess.run(
-            ["hf", "extensions", "install", "hf-image"],
+            ["hf", "extensions", "install", "hf-image", "--force"],
             capture_output=True,
             text=True,
             check=True,
@@ -53,7 +53,7 @@ def ensure_hf_image() -> None:
         detail = (exc.stderr or exc.stdout or "").strip()
         raise RuntimeError(
             "Could not install or run hf-image. Update the Hugging Face CLI "
-            "with `hf update`, then run `hf extensions install hf-image`."
+            "with `hf update`, then run `hf extensions install hf-image --force`."
             + (f"\n\n{detail}" if detail else "")
         ) from exc
 

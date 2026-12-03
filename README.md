@@ -156,8 +156,11 @@ login was skipped. Use `dell-ai login --no-docker` to authenticate only to HF.
 The token saved by login (or an `HF_TOKEN` environment
 variable or SDK token) is passed to the pull process as `HF_TOKEN`.
 The Hugging Face CLI (`hf`) must be available; `dell-ai` automatically runs
-`hf extensions install hf-image` if the extension is missing. The extension
-requires Docker's containerd image store; see the
+`hf extensions install hf-image --force` if the extension is missing or cannot
+run. Working installations are reused. The pull integration has been verified
+with `hf-image` 0.5.2; update an existing installation with
+`hf extensions update hf-image` and check it with `hf image --version`.
+The extension requires Docker's containerd image store; see the
 [hf-image requirements](https://github.com/huggingface/hf-image#requirements).
 Kubernetes and Helm continue to use their engine's registry pull configuration.
 
