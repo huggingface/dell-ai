@@ -146,7 +146,7 @@ Deployment uses the locally available engine: `docker` (Docker CLI), `kubernetes
 
 Docker deployments support both DEH registries. Images from
 `registry.dell.huggingface.co` use Docker's normal pull behavior. Images from
-`cr.hf.co` are pulled with `hf image pull` before Docker starts the container.
+`cr.hf.co` are pulled with `hf container pull` before Docker starts the container.
 Run `dell-ai login` first: it uses `--token`, `HF_TOKEN`, or a hidden prompt,
 saves the token in the Hugging Face token cache, and authenticates Docker to
 `cr.hf.co` using your HF username and the token through `--password-stdin`.
@@ -156,13 +156,21 @@ login was skipped. Use `dell-ai login --no-docker` to authenticate only to HF.
 The token saved by login (or an `HF_TOKEN` environment
 variable or SDK token) is passed to the pull process as `HF_TOKEN`.
 The Hugging Face CLI (`hf`) must be available; `dell-ai` automatically runs
-`hf extensions install hf-image --force` if the extension is missing or cannot
+`hf extensions install hf-container --force` if the extension is missing or cannot
 run. Working installations are reused. The pull integration has been verified
-with `hf-image` 0.5.2; update an existing installation with
-`hf extensions update hf-image` and check it with `hf image --version`.
+with `hf-container` 0.7.2; update an existing installation with
+`hf extensions update hf-container` and check it with `hf container --version`.
 The extension requires Docker's containerd image store; see the
-[hf-image requirements](https://github.com/huggingface/hf-image#requirements).
+[hf-container requirements](https://github.com/huggingface/hf-container#requirements).
 Kubernetes and Helm continue to use their engine's registry pull configuration.
+
+`hf-container` replaces `hf-image` as of version 0.7. If you have the old
+extension, `dell-ai` installs the new one automatically on the next `cr.hf.co`
+deployment.
+You can then remove the old extension with `hf extensions remove image`.
+Rename any custom `HF_IMAGE_*` settings to `HF_CONTAINER_*`; the default Xet
+cache volume is now `hf-container-cache`. Existing Docker images remain in
+the same image store.
 
 By default deployments run in detached/background mode. For Docker, the
 interactive flags (`-it`) are automatically converted to detached mode (`-d`),

@@ -21,30 +21,30 @@ def get_registry_image(command: str) -> Optional[str]:
     return None
 
 
-def ensure_hf_image() -> None:
-    """Install or repair hf-image when the HF CLI cannot execute pull."""
+def ensure_hf_container() -> None:
+    """Install or repair hf-container when the HF CLI cannot execute pull."""
     if not shutil.which("hf"):
         raise RuntimeError(
             "The Hugging Face CLI (hf) is required for cr.hf.co images. "
             "Install it with `pip install --upgrade huggingface_hub`, "
-            "then run `hf extensions install hf-image`."
+            "then run `hf extensions install hf-container`."
         )
 
     probe = subprocess.run(
-        ["hf", "image", "pull", "--help"], capture_output=True, text=True
+        ["hf", "container", "pull", "--help"], capture_output=True, text=True
     )
     if probe.returncode == 0:
         return
 
     try:
         subprocess.run(
-            ["hf", "extensions", "install", "hf-image", "--force"],
+            ["hf", "extensions", "install", "hf-container", "--force"],
             capture_output=True,
             text=True,
             check=True,
         )
         subprocess.run(
-            ["hf", "image", "pull", "--help"],
+            ["hf", "container", "pull", "--help"],
             capture_output=True,
             text=True,
             check=True,
@@ -52,8 +52,8 @@ def ensure_hf_image() -> None:
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or exc.stdout or "").strip()
         raise RuntimeError(
-            "Could not install or run hf-image. Update the Hugging Face CLI "
-            "with `hf update`, then run `hf extensions install hf-image --force`."
+            "Could not install or run hf-container. Update the Hugging Face CLI "
+            "with `hf update`, then run `hf extensions install hf-container --force`."
             + (f"\n\n{detail}" if detail else "")
         ) from exc
 
@@ -67,8 +67,8 @@ def pull_xet_image(
             "Pulling images from cr.hf.co requires a Hugging Face token. "
             "Run `dell-ai login` before deploying."
         )
-    ensure_hf_image()
-    command = ["hf", "image", "pull", image]
+    ensure_hf_container()
+    command = ["hf", "container", "pull", image]
     if platform:
         command.extend(["--platform", platform])
     pull_env = os.environ.copy()
