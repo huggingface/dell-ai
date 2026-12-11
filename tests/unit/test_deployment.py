@@ -30,7 +30,7 @@ def test_xet_model_deployment_tracks_only_successful_pulls(
     )
 
     def execute(command, **kwargs):
-        if command == ["hf", "container", "pull", image] and not pull_succeeds:
+        if command == ["hf", "containers", "pull", image] and not pull_succeeds:
             raise subprocess.CalledProcessError(
                 1, command, stderr="Image access denied"
             )

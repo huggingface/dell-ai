@@ -55,8 +55,8 @@ def test_xet_pull_before_docker_run(
     assert result["engine"] == "docker"
     assert len(commands.call_args_list) == 3
     probe, pull, run = commands.call_args_list
-    assert probe.args[0] == ["hf", "container", "pull", "--help"]
-    assert pull.args[0] == ["hf", "container", "pull", XET_IMAGE]
+    assert probe.args[0] == ["hf", "containers", "pull", "--help"]
+    assert pull.args[0] == ["hf", "containers", "pull", XET_IMAGE]
     assert pull.kwargs["env"]["HF_TOKEN"] == TOKEN
     assert TOKEN not in pull.args[0]
     assert os.environ.get("HF_TOKEN") == (TOKEN if source == "env" else None)
@@ -93,7 +93,7 @@ def test_other_registries_keep_docker_behavior(isolated_auth, commands, image):
 
 @pytest.mark.parametrize(
     "probe_error",
-    ["No such command 'container'", "ImportError: broken installed extension"],
+    ["No such command 'containers'", "ImportError: broken installed extension"],
 )
 def test_missing_or_broken_extension_installed_before_pull(
     isolated_auth, commands, probe_error
@@ -108,10 +108,10 @@ def test_missing_or_broken_extension_installed_before_pull(
     result = DellAIClient(token=TOKEN)._execute_snippet(f"docker run {XET_IMAGE}")
     assert result["success"] is True
     assert [call.args[0] for call in commands.call_args_list[:4]] == [
-        ["hf", "container", "pull", "--help"],
-        ["hf", "extensions", "install", "hf-container", "--force"],
-        ["hf", "container", "pull", "--help"],
-        ["hf", "container", "pull", XET_IMAGE],
+        ["hf", "containers", "pull", "--help"],
+        ["hf", "extensions", "install", "hf-containers", "--force"],
+        ["hf", "containers", "pull", "--help"],
+        ["hf", "containers", "pull", XET_IMAGE],
     ]
 
 
@@ -122,14 +122,14 @@ def test_missing_hf_cli_reports_setup_instructions(
     result = DellAIClient(token=TOKEN)._execute_snippet(f"docker run {XET_IMAGE}")
     assert result["success"] is False
     assert "Hugging Face CLI (hf)" in result["error"]
-    assert "hf extensions install hf-container" in result["error"]
+    assert "hf extensions install hf-containers" in result["error"]
     commands.assert_not_called()
 
 
 @pytest.mark.parametrize("stage", ["install", "verify", "pull"])
 def test_hf_failures_stop_deployment_and_redact_tokens(isolated_auth, commands, stage):
     def execute(command, **kwargs):
-        if command == ["hf", "container", "pull", "--help"]:
+        if command == ["hf", "containers", "pull", "--help"]:
             if stage == "install":
                 return subprocess.CompletedProcess(command, 2)
             if stage == "verify":
@@ -161,7 +161,7 @@ def test_xet_platform_and_pull_policy(isolated_auth, commands, flag, pull_flag):
     assert result["success"] is True
     assert commands.call_args_list[1].args[0] == [
         "hf",
-        "container",
+        "containers",
         "pull",
         XET_IMAGE,
         "--platform",
